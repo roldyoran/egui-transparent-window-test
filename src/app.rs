@@ -2,7 +2,7 @@
 //!
 //! Buenas prácticas egui/eframe aplicadas:
 //! - `clear_color` totalmente transparente + `ViewportBuilder::with_transparent`.
-//! - Sin `CentralPanel` opaco: se usa `Frame::NONE`.
+//! - Sin panel opaco: se usa `CentralPanel::no_frame`.
 //! - Lógica de encaje en `geometry` (testeable sin ventana).
 
 use crate::config;
@@ -45,32 +45,30 @@ impl eframe::App for TransparentApp {
         [0.0, 0.0, 0.0, 0.0]
     }
 
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         // Salida rápida sin bordes: Esc cierra (no hay botón X visible).
-        if ctx.input(|input| input.key_pressed(egui::Key::Escape)) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+        if ui.ctx().input(|input| input.key_pressed(egui::Key::Escape)) {
+            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
         }
 
-        egui::CentralPanel::default()
-            .frame(egui::Frame::NONE)
-            .show(ctx, |ui| {
-                let available = ui.available_size();
-                let fit = fit_size(
-                    Size::new(config::IMAGE_WIDTH, config::IMAGE_HEIGHT),
-                    Size::new(available.x, available.y),
-                );
+        egui::CentralPanel::no_frame().show(ui, |ui| {
+            let available = ui.available_size();
+            let fit = fit_size(
+                Size::new(config::IMAGE_WIDTH, config::IMAGE_HEIGHT),
+                Size::new(available.x, available.y),
+            );
 
-                ui.centered_and_justified(|ui| {
-                    let image = egui::Image::from_bytes(config::IMAGE_URI, config::IMAGE_BYTES)
-                        .fit_to_exact_size(egui::vec2(fit.width, fit.height))
-                        .sense(egui::Sense::click_and_drag());
-                    let response = ui.add(image);
-                    // La ventana no tiene barra de título: arrastrar la imagen mueve la ventana.
-                    if response.drag_started() {
-                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);
-                    }
-                });
+            ui.centered_and_justified(|ui| {
+                let image = egui::Image::from_bytes(config::IMAGE_URI, config::IMAGE_BYTES)
+                    .fit_to_exact_size(egui::vec2(fit.width, fit.height))
+                    .sense(egui::Sense::click_and_drag());
+                let response = ui.add(image);
+                // La ventana no tiene barra de título: arrastrar la imagen mueve la ventana.
+                if response.drag_started() {
+                    ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);
+                }
             });
+        });
     }
 }
 
