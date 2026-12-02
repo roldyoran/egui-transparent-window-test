@@ -2,13 +2,21 @@
 
 [![Build](https://github.com/roldyoran/egui-transparent-window-test/actions/workflows/build.yml/badge.svg)](https://github.com/roldyoran/egui-transparent-window-test/actions/workflows/build.yml)
 
-Ventana de prueba con `egui` + `eframe`: ventana sin bordes, fondo 100%
-transparente y la imagen `preevolucion.png` flotando al centro.
+Ventana de prueba con `egui` + `eframe`: ventana normal con título y botones,
+fondo del área cliente 100% transparente y la imagen `preevolucion.png`
+centrada a un máximo de 1000x1000.
 
 - Rust + `egui` (sin webview, sin Electron).
-- Fondo transparente real (`ViewportBuilder::with_transparent` + `clear_color` a cero).
-- Imagen embebida con `include_bytes!`: el `.exe` no necesita archivos externos.
-- Lógica de encaje (`geometry.rs`) pura y con tests.
+- Ventana normal con barra de título (`egui transparent window test`),
+  botones de minimizar/maximizar/cerrar y fondo transparente
+  (`ViewportBuilder::with_transparent` + `clear_color` a cero).
+- Imagen embebida con `include_bytes!` y **decodificada con el crate `image`**:
+  egui/eframe 0.37 no traen loader de PNG por defecto y `Image::from_bytes`
+  muestra el icono de advertencia; aquí la textura se sube a mano con
+  `Context::load_texture`, sin depender de loaders implícitos.
+- Imagen centrada con tope de 1000x1000 de lado: no crece al maximizar.
+- Lógica de encaje (`geometry.rs`) y decodificación (`assets.rs`) puras y
+  con tests.
 
 ## Requisitos
 
@@ -29,11 +37,12 @@ Actions.
 
 ## Uso
 
-- La imagen aparece centrada en una ventana flotante sin bordes.
-- **Arrastrar:** botón izquierdo sobre la imagen mueve la ventana.
-- **Cerrar:** tecla `Esc` (no hay botón X al no haber bordes) o Alt+F4.
-- **Redimensionar:** la ventana es redimensionable; la imagen se reencaja
-  manteniendo su proporción.
+- La imagen aparece centrada en una ventana normal de 1000x1000.
+- **Mover:** barra de título o botón izquierdo sobre la imagen.
+- **Botones:** minimizar, maximizar y cerrar en la barra de título.
+- **Cerrar:** botón X o tecla `Esc`.
+- **Redimensionar:** la imagen se reencaja manteniendo su proporción, sin
+  superar los 1000 px de lado.
 
 ## Estructura
 
@@ -41,7 +50,9 @@ Actions.
 src/
 ├── main.rs      arranque: solo configura y corre eframe
 ├── lib.rs       composición de módulos
-├── app.rs       ventana transparente + imagen centrada
+├── app.rs       ventana transparente + imagen centrada (textura explícita)
+├── assets.rs    decodificación PNG pura con tests (sin ventana)
+├── config.rs    constantes (título, tamaños, tope de imagen, PNG embebido)
 ├── config.rs    constantes (título, tamaños, imagen embebida)
 └── geometry.rs  encaje puro con tests (TDD, se verifica en Actions)
 assets/

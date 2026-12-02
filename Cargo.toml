@@ -14,6 +14,9 @@ categories = ["gui"]
 # UI inmediata: eframe aporta el bucle nativo y egui el render.
 eframe = "0.37"
 egui = "0.37"
+# Decodificación explícita del PNG: egui/eframe 0.37 no traen loader de
+# imágenes por defecto, así que no dependemos de `Image::from_bytes`.
+image = "0.25"
 
 [profile.release]
 # Binario pequeño y arranque rápido; compila solo el CI.

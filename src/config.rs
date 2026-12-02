@@ -4,20 +4,28 @@
 //! de archivos externos. Si cambias el PNG, actualiza `IMAGE_WIDTH` y
 //! `IMAGE_HEIGHT` con sus dimensiones reales.
 
-/// Título de la ventana nativa.
+/// Título de la ventana nativa (visible en la barra de título).
 pub const WINDOW_TITLE: &str = "egui transparent window test";
 
-/// Tamaño inicial de la ventana flotante (píxeles virtuales).
-pub const INITIAL_WIDTH: f32 = 640.0;
-/// Tamaño inicial de la ventana flotante (píxeles virtuales).
-pub const INITIAL_HEIGHT: f32 = 640.0;
+/// Tamaño inicial del área cliente (píxeles virtuales).
+///
+/// 1000x1000 para que la imagen quepa a su tamaño de muestra sin recortes;
+/// la barra de título la añade el sistema encima.
+pub const INITIAL_WIDTH: f32 = 1000.0;
+/// Tamaño inicial del área cliente (píxeles virtuales).
+pub const INITIAL_HEIGHT: f32 = 1000.0;
 
-/// Tamaño mínimo para no colapsar la ventana sin bordes.
+/// Tamaño mínimo del área cliente.
 pub const MIN_WIDTH: f32 = 240.0;
-/// Tamaño mínimo para no colapsar la ventana sin bordes.
+/// Tamaño mínimo del área cliente.
 pub const MIN_HEIGHT: f32 = 240.0;
 
-/// URI estable para la caché de imágenes de egui.
+/// Lado máximo de la imagen en pantalla (píxeles virtuales).
+///
+/// Aunque la ventana se maximice, la imagen no crece más allá de esto.
+pub const MAX_IMAGE_SIDE: f32 = 1000.0;
+
+/// URI estable para la caché de texturas de egui.
 pub const IMAGE_URI: &str = "bytes://preevolucion.png";
 
 /// Dimensiones reales del PNG (`preevolucion.png`, 1500x1500).
@@ -34,6 +42,7 @@ const _: () = {
     assert!(INITIAL_HEIGHT >= MIN_HEIGHT);
     assert!(MIN_WIDTH > 0.0 && MIN_HEIGHT > 0.0);
     assert!(IMAGE_WIDTH > 0.0 && IMAGE_HEIGHT > 0.0);
+    assert!(MAX_IMAGE_SIDE > 0.0);
 };
 
 #[cfg(test)]

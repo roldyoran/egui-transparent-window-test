@@ -54,6 +54,28 @@ pub fn fit_size(image: Size, available: Size) -> Size {
     Size::new(image.width * scale, image.height * scale)
 }
 
+/// Como [`fit_size`], pero además limita el lado mayor a `max_side`.
+///
+/// Sirve para mostrar la imagen a un tamaño fijo aunque la ventana sea más
+/// grande (ej. maximizada). Un `max_side` no positivo o no finito ignora
+/// el límite.
+#[must_use]
+pub fn fit_size_limited(image: Size, available: Size, max_side: f32) -> Size {
+    if image.is_empty() || available.is_empty() {
+        return Size::new(0.0, 0.0);
+    }
+    let mut scale = (available.width / image.width).min(available.height / image.height);
+    if max_side.is_finite() && max_side > 0.0 {
+        scale = scale
+            .min(max_side / image.width)
+            .min(max_side / image.height);
+    }
+    if !scale.is_finite() || scale <= 0.0 {
+        return Size::new(0.0, 0.0);
+    }
+    Size::new(image.width * scale, image.height * scale)
+}
+
 /// Origen `(x, y)` para centrar `content` dentro de `available`.
 ///
 /// Si el contenido es más grande que el espacio, el origen puede ser
@@ -113,6 +135,26 @@ mod tests {
             fit_size(Size::new(-5.0, 100.0), Size::new(640.0, 640.0)),
             Size::new(0.0, 0.0)
         );
+    }
+
+    #[test]
+    fn limited_caps_large_windows_to_max_side() {
+        let fit = fit_size_limited(Size::new(1500.0, 1500.0), Size::new(1920.0, 1080.0), 1000.0);
+        assert!((fit.width - 1000.0).abs() < 0.001);
+        assert!((fit.height - 1000.0).abs() < 0.001);
+    }
+
+    #[test]
+    fn limited_keeps_smaller_window_size() {
+        let fit = fit_size_limited(Size::new(1500.0, 1500.0), Size::new(640.0, 640.0), 1000.0);
+        assert!((fit.width - 640.0).abs() < 0.001);
+        assert!((fit.height - 640.0).abs() < 0.001);
+    }
+
+    #[test]
+    fn invalid_max_side_ignores_the_cap() {
+        let fit = fit_size_limited(Size::new(1500.0, 1500.0), Size::new(1920.0, 1920.0), 0.0);
+        assert!((fit.width - 1920.0).abs() < 0.001);
     }
 
     #[test]
