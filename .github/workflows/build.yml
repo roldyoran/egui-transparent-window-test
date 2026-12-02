@@ -29,10 +29,10 @@ jobs:
           persist-credentials: false
           # Historial completo: el paso de detección compara con el commit base.
           fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@39008827e6b4319e349e9dfc90579dd25f1ca # stable
+      - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: stable
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af3572904752f4ab0fab8f12e0 # v2.9.3
+      - uses: Swatinem/rust-cache@v2
         with:
           # Solo main guarda caché; los PR reutilizan el de main.
           save-if: ${{ github.ref == 'refs/heads/main' }}
