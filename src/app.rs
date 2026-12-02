@@ -50,11 +50,9 @@ impl TransparentApp {
             [decoded.width as usize, decoded.height as usize],
             &decoded.rgba,
         );
-        let texture = cc.egui_ctx.load_texture(
-            config::IMAGE_URI,
-            color,
-            egui::TextureOptions::LINEAR,
-        );
+        let texture =
+            cc.egui_ctx
+                .load_texture(config::IMAGE_URI, color, egui::TextureOptions::LINEAR);
         Ok(Self { texture })
     }
 
