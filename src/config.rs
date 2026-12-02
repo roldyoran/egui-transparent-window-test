@@ -28,21 +28,17 @@ pub const IMAGE_HEIGHT: f32 = 1500.0;
 /// Bytes del PNG embebidos en el binario.
 pub const IMAGE_BYTES: &[u8] = include_bytes!("../assets/preevolucion.png");
 
+// Invariantes de configuración: se comprueban en compilación, en el CI.
+const _: () = {
+    assert!(INITIAL_WIDTH >= MIN_WIDTH);
+    assert!(INITIAL_HEIGHT >= MIN_HEIGHT);
+    assert!(MIN_WIDTH > 0.0 && MIN_HEIGHT > 0.0);
+    assert!(IMAGE_WIDTH > 0.0 && IMAGE_HEIGHT > 0.0);
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn window_defaults_are_sane() {
-        assert!(INITIAL_WIDTH >= MIN_WIDTH);
-        assert!(INITIAL_HEIGHT >= MIN_HEIGHT);
-        assert!(MIN_WIDTH > 0.0 && MIN_HEIGHT > 0.0);
-    }
-
-    #[test]
-    fn image_dimensions_are_positive() {
-        assert!(IMAGE_WIDTH > 0.0 && IMAGE_HEIGHT > 0.0);
-    }
 
     #[test]
     fn embedded_image_is_a_png() {
