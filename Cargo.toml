@@ -1,0 +1,24 @@
+[package]
+name = "egui-transparent-window-test"
+version = "0.1.0"
+edition = "2024"
+description = "Ventana transparente con egui: imagen preevolucion flotando al centro"
+license = "MIT"
+authors = ["roldyoran"]
+readme = "README.md"
+repository = "https://github.com/roldyoran/egui-transparent-window-test"
+homepage = "https://github.com/roldyoran/egui-transparent-window-test"
+keywords = ["egui", "eframe", "transparent", "overlay"]
+categories = ["gui"]
+
+[dependencies]
+# UI inmediata: eframe aporta el bucle nativo y egui el render.
+eframe = "0.37"
+egui = "0.37"
+
+[profile.release]
+# Binario pequeño y arranque rápido; compila solo el CI.
+opt-level = 3
+strip = true
+lto = "thin"
+codegen-units = 1
