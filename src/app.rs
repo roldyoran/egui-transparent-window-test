@@ -67,8 +67,7 @@ impl eframe::App for TransparentApp {
                     let response = ui.add(image);
                     // La ventana no tiene barra de título: arrastrar la imagen mueve la ventana.
                     if response.drag_started() {
-                        ui.ctx()
-                            .send_viewport_cmd(egui::ViewportCommand::StartDrag);
+                        ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);
                     }
                 });
             });
